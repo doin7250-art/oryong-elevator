@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<title>오룡마을한화 엘리베이터 하자 신고</title>
+<style>
+:root{
+  --blue:#1f4e79; --blue-dark:#16395a; --blue-light:#eaf1f8;
+  --red:#c62828; --gray:#5b6672; --line:#dde3ea; --bg:#f4f6f9; --ok:#1b7d4b;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  background:var(--bg); color:#17222c; font-size:17px; line-height:1.5;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:620px;margin:0 auto;padding:0 16px 48px}
+header{
+  background:linear-gradient(160deg,var(--blue),var(--blue-dark)); color:#fff;
+  padding:22px 16px 24px; text-align:center;
+}
+header .badge{
+  display:inline-block;font-size:12.5px;letter-spacing:.5px;background:rgba(255,255,255,.17);
+  border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 12px;margin-bottom:10px;
+}
+header h1{font-size:21px;margin:0 0 6px;line-height:1.35;font-weight:800}
+header p{margin:0;font-size:14px;color:#d6e4f2}
+.card{
+  background:#fff;border-radius:16px;padding:18px 16px 20px;margin-top:16px;
+  box-shadow:0 1px 2px rgba(16,32,48,.06),0 8px 24px rgba(16,32,48,.05);
+}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.step .num{
+  flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;
+  font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;
+}
+.step h2{font-size:18px;margin:0;font-weight:800}
+.step .req{font-size:12.5px;color:var(--red);font-weight:700;margin-left:2px}
+.hint{font-size:14px;color:var(--gray);margin:-4px 0 12px 40px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.grid.one{grid-template-columns:1fr}
+button{font-family:inherit}
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:58px;border-radius:14px;border:2px solid var(--line);background:#fff;
+  color:#17222c;font-size:18px;font-weight:700;cursor:pointer;padding:8px 6px;transition:.12s;
+  touch-action:manipulation;
+}
+.btn small{display:block;font-size:11.5px;font-weight:600;color:var(--gray);margin-top:2px}
+.btn:active{transform:scale(.98)}
+.btn.sel{border-color:var(--blue);background:var(--blue);color:#fff;box-shadow:0 6px 14px rgba(31,78,121,.25)}
+.btn.sel small{color:#dbe8f4}
+.btn.wide{width:100%}
+.btn.line{min-height:62px;justify-content:flex-start;padding:10px 16px;text-align:left;font-size:17.5px}
+.btn.line .tick{margin-left:auto;font-size:20px;opacity:0;color:var(--blue)}
+.btn.line.sel .tick{opacity:1;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:2px solid var(--line);background:#fff;border-radius:999px;padding:12px 15px;
+  font-size:15.5px;font-weight:700;color:#22303c;cursor:pointer;min-height:48px;display:inline-flex;align-items:center
+}
+.chip.sel{background:var(--blue);border-color:var(--blue);color:#fff}
+textarea,input[type=text]{
+  width:100%;font-family:inherit;font-size:17px;border:2px solid var(--line);border-radius:12px;
+  padding:13px 14px;background:#fbfcfd;color:#17222c;
+}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--blue);background:#fff}
+textarea{min-height:120px;resize:vertical}
+.field{margin-top:10px}
+.label{font-size:14px;font-weight:700;color:var(--gray);margin:14px 0 7px}
+.files{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.thumb{position:relative;width:92px;height:92px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#eef2f6}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{
+  position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:none;
+  background:rgba(20,30,40,.72);color:#fff;font-size:15px;line-height:1;cursor:pointer
+}
+.photo-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.photo-btns .btn{min-height:56px;font-size:16px}
+input[type=file]{display:none}
+.notice{
+  margin-top:18px;border:2px solid #f0b429;background:#fff8e6;border-radius:14px;
+  padding:14px 15px;font-size:15px;font-weight:800;color:#7a4d00;line-height:1.45
+}
+.notice .big{display:block;font-size:16.5px;color:#9a5b00}
+.submit{
+  width:100%;margin-top:16px;min-height:64px;border:none;border-radius:16px;
+  background:var(--blue);color:#fff;font-size:21px;font-weight:800;cursor:pointer;
+  box-shadow:0 10px 22px rgba(31,78,121,.28);
+}
+.submit:disabled{background:#9fb2c4;box-shadow:none}
+.foot{text-align:center;font-size:12.5px;color:#8b96a2;margin-top:22px;line-height:1.6}
+.err{color:var(--red);font-weight:700;font-size:14.5px;margin-top:12px;display:none}
+.err.show{display:block}
+.selbar{
+  display:none;align-items:center;gap:10px;background:var(--blue-light);border:1px solid #cfe0ee;
+  border-radius:12px;padding:11px 13px;margin-top:14px;font-size:15px;font-weight:700;color:var(--blue-dark)
+}
+.selbar.show{display:flex}
+.selbar span{flex:1}
+.selbar button{border:1px solid #b9d0e2;background:#fff;color:var(--blue-dark);border-radius:9px;padding:7px 11px;font-size:13.5px;font-weight:700;cursor:pointer}
+/* done screen */
+.done{display:none;padding-top:8px}
+.done.show{display:block}
+.done .icon{text-align:center;font-size:58px;line-height:1;margin:14px 0 8px}
+.done h2{text-align:center;font-size:23px;margin:0 0 6px}
+.done .sub{text-align:center;color:var(--gray);font-size:15px;margin-bottom:18px}
+.sum{background:#f7f9fb;border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+.sum div{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sum div:last-child{border-bottom:none}
+.sum .k{flex:0 0 88px;color:var(--gray);font-weight:700;font-size:14.5px;padding-top:2px}
+.sum .v{flex:1;font-weight:700;white-space:pre-wrap;word-break:break-word}
+.warnbox{margin-top:14px;background:#fff8e6;border:1px solid #f0b429;border-radius:12px;padding:12px 14px;font-size:14px;color:#7a4d00;font-weight:600;display:none}
+.warnbox.show{display:block}
+.again{width:100%;margin-top:18px;min-height:60px;border-radius:14px;border:2px solid var(--blue);background:#fff;color:var(--blue);font-size:19px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="badge">오룡마을한화아파트 입주자대표회의</div>
+  <h1>엘리베이터 교체공사<br>하자 신고</h1>
+  <p>엘리베이터에서 불편한 점을 발견하시면<br>아래에서 30초 만에 신고해 주세요.</p>
+</header>
+
+<div class="wrap">
+
+<!-- 신고 작성 -->
+<div id="formArea">
+
+  <div class="card">
+    <div class="step"><div class="num">1</div><h2>몇 동 엘리베이터인가요?<span class="req">(필수)</span></h2></div>
+    <p class="hint">해당하는 동을 눌러 주세요.</p>
+    <div class="grid" id="dongGrid"></div>
+  </div>
+
+  <div class="card" id="lineCard">
+    <div class="step"><div class="num">2</div><h2>어느 엘리베이터인가요?<span class="req">(필수)</span></h2></div>
+    <p class="hint" id="lineHint">동을 먼저 선택해 주세요.</p>
+    <div class="grid one" id="lineGrid"></div>
+  </div>
+
+  <div class="card">
+    <div class="selbar" id="selBar">
+      <span id="selText"></span>
+      <button type="button" id="selChange">다시 선택</button>
+    </div>
+    <div class="step"><div class="num">3</div><h2>어떤 부분이 문제인가요?<span class="req">(필수)</span></h2></div>
+    <p class="hint">여러 개를 눌러도 됩니다.</p>
+    <div class="chips" id="partChips"></div>
+    <div class="field">
+      <input type="text" id="partEtc" placeholder="그 밖의 부위가 있으면 적어 주세요 (선택)" maxlength="60">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">4</div><h2>자세한 내용을 적어 주세요<span class="req">(필수)</span></h2></div>
+    <p class="hint">언제, 어떤 증상이 있었는지 적으면 빠르게 처리됩니다.</p>
+    <textarea id="detail" maxlength="1000" placeholder="예) 3층에서 문이 3~4번 열렸다 닫혔어요. &#10;예) 운행할 때 덜컹덜컹 소리가 크게 납니다."></textarea>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">5</div><h2>사진이 있으면 찍어 주세요</h2></div>
+    <p class="hint">최대 3장 · 없어도 신고됩니다.</p>
+    <div class="photo-btns">
+      <button type="button" class="btn" id="btnCamera">📷 카메라로 촬영</button>
+      <button type="button" class="btn" id="btnAlbum">🖼️ 앨범에서 선택</button>
+    </div>
+    <input type="file" id="fileCamera" accept="image/*" capture="environment">
+    <input type="file" id="fileAlbum" accept="image/*" multiple>
+    <div class="files" id="previews"></div>
+  </div>
+
+  <div class="card">
+    <div class="step"><div class="num">6</div><h2>호수나 연락처를 남기시겠어요?</h2></div>
+    <p class="hint">처리 결과 안내가 필요할 때만 적으셔도 됩니다. (선택)</p>
+    <input type="text" id="contact" maxlength="60" placeholder="예) 105동 1203호 / 010-0000-0000" inputmode="text">
+  </div>
+
+  <div class="notice">
+    <span class="big">※ 색상·마감 등 디자인 관련 사항은<br>하자 대상에 해당하지 않습니다.</span>
+  </div>
+
+  <button type="button" class="submit" id="btnSubmit">하자 신고 접수하기</button>
+  <div class="err" id="errBox"></div>
+
+  <div class="foot">
+    접수된 내용은 관리사무소와 입주자대표회의에서 함께 확인합니다.<br>
+    개인정보(호수·연락처)는 하자 처리 목적으로만 사용됩니다.
+  </div>
+</div>
+
+<!-- 접수 완료 -->
+<div class="done" id="doneArea">
+  <div class="icon" id="doneIcon">✅</div>
+  <h2 id="doneTitle">접수가 완료되었습니다</h2>
+  <p class="sub">관리사무소에서 확인 후 조치하겠습니다.<br>신고해 주셔서 감사합니다.</p>
+  <div class="sum" id="doneSummary"></div>
+  <div class="warnbox" id="doneWarn"></div>
+  <button type="button" class="again" id="btnAgain">추가로 신고하기</button>
+</div>
+
+</div>
+
+<script>
+/* ===== 설정 ===== */
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwP2EXs8NOcvHz980w1-WsMvKX5B6x-IHvU3gtGcnIyVwv7Lq5Ys955LiQ3rj4s76jH/exec";
+var FORM_ACTION = "https://docs.google.com/forms/d/e/1FAIpQLScHRuK_67dt6_p-tvK_GGa36qgjuvwuyh005adJynMvQ8LpLg/formResponse";
+var ENTRY = { dong:"entry.1184460678", line:"entry.1560979987", part:"entry.239974710", detail:"entry.1043558706", contact:"entry.932880225" };
+
+var BUILDINGS = {
+  "1":["12","34"], "2":["12","34"], "6":["12","34"],
+  "5":["12"], "8":["12"],
+  "3":["12","34","56"], "4":["12","34","56"], "7":["12","34","56"]
+};
+var DONG_ORDER = ["1","2","3","4","5","6","7","8"];
+var LINE_LABEL = { "12":"1·2호 라인", "34":"3·4호 라인", "56":"5·6호 라인" };
+var PARTS = ["문 열림/닫힘","버튼/층표시","소음/진동","조명/환풍기","바닥/벽체/거울","인터폰/비상벨","기타"];
+
+/* ===== 상태 ===== */
+var state = { dong:"", line:"", parts:[], photos:[], busy:false };
+
+var $ = function(id){ return document.getElementById(id); };
+
+/* ===== 동/라인 그리기 ===== */
+function renderDong(){
+  var g = $("dongGrid"); g.innerHTML = "";
+  DONG_ORDER.forEach(function(d){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn" + (state.dong === d ? " sel" : "");
+    b.innerHTML = d + "동";
+    b.setAttribute("aria-pressed", state.dong === d ? "true" : "false");
+    b.onclick = function(){ selectDong(d); };
+    g.appendChild(b);
+  });
+}
+function selectDong(d){
+  if (state.dong !== d) { state.line = ""; }
+  state.dong = d;
+  renderDong(); renderLine(); updateSelBar();
+}
+function renderLine(){
+  var g = $("lineGrid"); g.innerHTML = "";
+  var hint = $("lineHint");
+  if (!state.dong){
+    hint.textContent = "동을 먼저 선택해 주세요.";
+    g.innerHTML = '<div style="color:#8b96a2;font-size:15px;padding:10px 2px">위에서 동을 선택하면 표시됩니다.</div>';
+    return;
+  }
+  var lines = BUILDINGS[state.dong];
+  hint.textContent = state.dong + "동은 엘리베이터가 " + lines.length + "대입니다. 타고 계신 엘리베이터를 골라 주세요.";
+  lines.forEach(function(l){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn line" + (state.line === l ? " sel" : "");
+    var sub = (lines.length === 1) ? '<small>이 동은 엘리베이터 1대</small>' : "";
+    b.innerHTML = '<span>' + LINE_LABEL[l] + sub + '</span><span class="tick">✓</span>';
+    b.setAttribute("aria-pressed", state.line === l ? "true" : "false");
+    b.onclick = function(){ state.line = l; renderLine(); updateSelBar(); };
+    g.appendChild(b);
+  });
+}
+function updateSelBar(){
+  var bar = $("selBar");
+  if (state.dong && state.line){
+    $("selText").textContent = "선택됨: " + state.dong + "동 · " + LINE_LABEL[state.line];
+    bar.classList.add("show");
+  } else {
+    bar.classList.remove("show");
+  }
+}
+
+/* ===== 하자 부위 ===== */
+function renderParts(){
+  var c = $("partChips"); c.innerHTML = "";
+  PARTS.forEach(function(p){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip" + (state.parts.indexOf(p) >= 0 ? " sel" : "");
+    b.textContent = p;
+    b.setAttribute("aria-pressed", state.parts.indexOf(p) >= 0 ? "true" : "false");
+    b.onclick = function(){
+      var i = state.parts.indexOf(p);
+      if (i >= 0) state.parts.splice(i,1); else state.parts.push(p);
+      renderParts();
+    };
+    c.appendChild(b);
+  });
+}
+
+/* ===== 사진 ===== */
+function resizeImage(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onerror = function(){ reject(new Error("read")); };
+    reader.onload = function(){
+      var img = new Image();
+      img.onerror = function(){ reject(new Error("image")); };
+      img.onload = function(){
+        var MAX = 1024;
+        var w = img.width, h = img.height;
+        if (w > h && w > MAX){ h = Math.round(h * MAX / w); w = MAX; }
+        else if (h >= w && h > MAX){ w = Math.round(w * MAX / h); h = MAX; }
+        var cv = document.createElement("canvas");
+        cv.width = w; cv.height = h;
+        var ctx = cv.getContext("2d");
+        ctx.fillStyle = "#fff"; ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img, 0, 0, w, h);
+        try { resolve(cv.toDataURL("image/jpeg", 0.75)); }
+        catch(e){ reject(e); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function renderPreviews(){
+  var box = $("previews"); box.innerHTML = "";
+  state.photos.forEach(function(src, i){
+    var d = document.createElement("div"); d.className = "thumb";
+    var im = document.createElement("img"); im.src = src; im.alt = "첨부 사진 " + (i+1);
+    var x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label","사진 삭제");
+    x.onclick = function(){ state.photos.splice(i,1); renderPreviews(); };
+    d.appendChild(im); d.appendChild(x); box.appendChild(d);
+  });
+}
+function addFiles(fileList){
+  var files = Array.prototype.slice.call(fileList || []);
+  if (!files.length) return;
+  var room = 3 - state.photos.length;
+  if (room <= 0) { showError("사진은 최대 3장까지 첨부할 수 있습니다."); return; }
+  files = files.slice(0, room);
+  var jobs = files.map(resizeImage);
+  Promise.all(jobs).then(function(list){
+    list.forEach(function(s){ if (state.photos.length < 3) state.photos.push(s); });
+    renderPreviews();
+  }).catch(function(){ showError("사진을 읽지 못했습니다. 다른 사진으로 다시 시도해 주세요."); });
+}
+
+/* ===== 오류 ===== */
+function showError(msg){
+  var e = $("errBox"); e.textContent = msg; e.classList.add("show");
+  e.scrollIntoView({behavior:"smooth", block:"center"});
+}
+function clearError(){ var e = $("errBox"); e.textContent = ""; e.classList.remove("show"); }
+
+/* ===== 제출 ===== */
+function buildPayload(){
+  var parts = state.parts.slice();
+  var etc = ($("partEtc").value || "").trim();
+  if (etc) parts.push(etc);
+  return {
+    dong: state.dong + "동",
+    line: LINE_LABEL[state.line],
+    part: parts.join(", "),
+    detail: ($("detail").value || "").trim(),
+    contact: ($("contact").value || "").trim(),
+    photos: state.photos
+  };
+}
+function validate(p){
+  if (!state.dong) return "몇 동인지 선택해 주세요.";
+  if (!state.line) return "어느 엘리베이터인지 선택해 주세요.";
+  if (!p.part) return "하자 부위를 하나 이상 선택해 주세요.";
+  if (!p.detail) return "자세한 내용을 적어 주세요.";
+  return "";
+}
+function sendToForm(p){
+  // 사진 없이 텍스트만이라도 남기는 비상 경로
+  var body = new URLSearchParams();
+  body.append(ENTRY.dong, p.dong);
+  body.append(ENTRY.line, p.line);
+  body.append(ENTRY.part, p.part);
+  body.append(ENTRY.detail, p.detail);
+  body.append(ENTRY.contact, p.contact);
+  return fetch(FORM_ACTION, { method:"POST", mode:"no-cors", body:body });
+}
+function submit(){
+  if (state.busy) return;
+  clearError();
+  var p = buildPayload();
+  var msg = validate(p);
+  if (msg) { showError(msg); return; }
+
+  state.busy = true;
+  var btn = $("btnSubmit");
+  btn.disabled = true; btn.textContent = "접수 중...";
+
+  fetch(APPS_SCRIPT_URL, {
+    method:"POST",
+    headers:{ "Content-Type":"text/plain;charset=utf-8" },
+    body: JSON.stringify(p)
+  }).then(function(r){ return r.json(); })
+    .then(function(j){
+      if (!j || j.ok !== true) throw new Error((j && j.error) || "server");
+      done(p, false);
+    })
+    .catch(function(){
+      return sendToForm(p).then(function(){ done(p, true); })
+        .catch(function(){ throw new Error("send"); });
+    })
+    .catch(function(){
+      state.busy = false; btn.disabled = false; btn.textContent = "하자 신고 접수하기";
+      showError("접수에 실패했습니다. 잠시 후 다시 시도하시거나 관리사무소로 알려 주세요.");
+    });
+}
+function done(p, textOnly){
+  state.busy = false;
+  var box = $("doneSummary"); box.innerHTML = "";
+  function row(k, v){
+    var d = document.createElement("div");
+    var a = document.createElement("div"); a.className = "k"; a.textContent = k;
+    var b = document.createElement("div"); b.className = "v"; b.textContent = v;
+    d.appendChild(a); d.appendChild(b); box.appendChild(d);
+  }
+  row("동·엘리베이터", p.dong + " · " + p.line);
+  row("하자 부위", p.part);
+  row("상세 내용", p.detail);
+  if (p.contact) row("연락처", p.contact);
+  row("사진", textOnly ? "미첨부" : (p.photos.length ? p.photos.length + "장" : "없음"));
+
+  var w = $("doneWarn");
+  if (textOnly){
+    w.innerHTML = "사진 전송이 지연되어 <b>글 내용만 먼저 접수</b>되었습니다. 사진은 관리사무소에서 확인이 어려울 수 있으니, 중요하면 다시 한 번 신고해 주세요.";
+    w.classList.add("show");
+    $("doneIcon").textContent = "☑️";
+    $("doneTitle").textContent = "접수되었습니다";
+  } else {
+    w.classList.remove("show"); w.innerHTML = "";
+    $("doneIcon").textContent = "✅";
+    $("doneTitle").textContent = "접수가 완료되었습니다";
+  }
+  $("formArea").style.display = "none";
+  $("doneArea").classList.add("show");
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+/* ===== 초기화 ===== */
+function resetAll(){
+  state.dong = ""; state.line = ""; state.parts = []; state.photos = [];
+  $("detail").value = ""; $("contact").value = ""; $("partEtc").value = "";
+  $("fileCamera").value = ""; $("fileAlbum").value = "";
+  renderDong(); renderLine(); renderParts(); renderPreviews(); updateSelBar(); clearError();
+  $("btnSubmit").disabled = false; $("btnSubmit").textContent = "하자 신고 접수하기";
+  $("doneArea").classList.remove("show");
+  $("formArea").style.display = "";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+
+(function init(){
+  renderDong(); renderLine(); renderParts(); renderPreviews();
+
+  var qs = new URLSearchParams(location.search);
+  var d = (qs.get("dong") || "").replace(/[^0-9]/g, "");
+  var l = (qs.get("line") || "").replace(/[^0-9]/g, "");
+  if (BUILDINGS[d]){
+    state.dong = d;
+    if (BUILDINGS[d].indexOf(l) >= 0) state.line = l;
+    renderDong(); renderLine(); updateSelBar();
+  }
+
+  $("selChange").onclick = function(){
+    state.dong = ""; state.line = ""; renderDong(); renderLine(); updateSelBar();
+    window.scrollTo({top:0, behavior:"smooth"});
+  };
+  $("btnCamera").onclick = function(){ $("fileCamera").click(); };
+  $("btnAlbum").onclick = function(){ $("fileAlbum").click(); };
+  $("fileCamera").onchange = function(e){ addFiles(e.target.files); e.target.value = ""; };
+  $("fileAlbum").onchange = function(e){ addFiles(e.target.files); e.target.value = ""; };
+  $("btnSubmit").onclick = submit;
+  $("btnAgain").onclick = resetAll;
+})();
+</script>
+</body>
+</html>
