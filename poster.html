@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>오룡마을한화 엘리베이터 하자 신고 QR 포스터</title>
+<style>
+@page { size: A4 portrait; margin: 0; }
+*{box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact;}
+html,body{margin:0;padding:0;background:#e9edf2;}
+body{font-family:"Malgun Gothic","맑은 고딕","Apple SD Gothic Neo","Noto Sans KR",sans-serif;color:#12202c;}
+.sheet{
+  width:210mm;height:297mm;background:#fff;margin:0 auto;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.pad{padding:13mm 14mm 11mm;}
+.head{background:#1f4e79;color:#fff;padding:9mm 14mm 8mm;text-align:center;}
+.head .org{font-size:3.4mm;letter-spacing:.6mm;opacity:.9;margin-bottom:3mm}
+.head h1{margin:0;font-size:9.2mm;line-height:1.22;font-weight:800;letter-spacing:-.1mm}
+.head p{margin:3mm 0 0;font-size:3.9mm;color:#d8e6f3}
+.qrbox{display:flex;flex-direction:column;align-items:center;margin:9mm 0 7mm;}
+.qrbox .frame{border:.9mm solid #1f4e79;border-radius:4mm;padding:4mm;background:#fff}
+.qrbox img{width:78mm;height:78mm;display:block}
+.qrbox .cap{margin-top:4mm;font-size:4.6mm;font-weight:800;color:#1f4e79}
+.qrbox .cap small{display:block;font-weight:600;color:#5b6672;font-size:3.5mm;margin-top:1.2mm}
+.steps{display:flex;flex-direction:column;gap:3.2mm;margin:0 2mm}
+.step{display:flex;align-items:center;gap:4mm;background:#f2f6fa;border:.3mm solid #d7e3ee;border-radius:3mm;padding:3.4mm 4mm}
+.step .n{flex:0 0 7.4mm;width:7.4mm;height:7.4mm;border-radius:50%;background:#1f4e79;color:#fff;font-size:4mm;font-weight:800;display:flex;align-items:center;justify-content:center}
+.step .t{font-size:4.05mm;font-weight:700;line-height:1.35}
+.step .t small{display:block;font-weight:500;color:#5b6672;font-size:3.3mm;margin-top:.6mm}
+.warn{margin:7mm 2mm 0;background:#fff6e0;border:.7mm solid #e8a712;border-radius:3mm;padding:4mm 4.5mm;text-align:center}
+.warn b{display:block;font-size:4.35mm;color:#8a5300;line-height:1.35}
+.warn span{display:block;font-size:3.3mm;color:#a06a12;margin-top:1.4mm}
+.foot{margin-top:auto;padding:6mm 14mm 8mm;text-align:center;border-top:.3mm solid #dde5ee}
+.foot .l1{font-size:3.5mm;font-weight:700;color:#3c4d5e}
+.foot .l2{font-size:3.1mm;color:#7b8794;margin-top:1.4mm}
+.foot .url{font-size:3.2mm;color:#1f4e79;font-weight:700;margin-top:2mm;word-break:break-all}
+
+/* 2분할 / 4분할 */
+.half{height:148.5mm;display:flex;flex-direction:column;border-bottom:.3mm dashed #b9c6d4}
+.half:last-child{border-bottom:none}
+.quarter{width:105mm;height:148.5mm;display:flex;flex-direction:column;border:.3mm dashed #b9c6d4}
+.grid4{display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm}
+/* 압축형 내부 */
+.mini .head{padding:5mm 6mm 4.5mm}
+.mini .head .org{font-size:2.6mm;margin-bottom:1.6mm}
+.mini .head h1{font-size:5.2mm;line-height:1.2}
+.mini .head p{font-size:2.7mm;margin-top:1.6mm}
+.mini .qrbox{margin:4mm 0 3mm}
+.mini .qrbox img{width:38mm;height:38mm}
+.mini .qrbox .frame{padding:2mm;border-width:.6mm}
+.mini .qrbox .cap{font-size:3.1mm;margin-top:2mm}
+.mini .qrbox .cap small{font-size:2.5mm}
+.mini .steps{gap:1.6mm;margin:0}
+.mini .step{padding:1.8mm 2.4mm;gap:2.4mm;border-radius:2mm}
+.mini .step .n{flex:0 0 4.6mm;width:4.6mm;height:4.6mm;font-size:2.7mm}
+.mini .step .t{font-size:2.75mm}
+.mini .step .t small{font-size:2.3mm}
+.mini .warn{margin:3mm 0 0;padding:2.4mm 2.6mm}
+.mini .warn b{font-size:2.8mm}
+.mini .warn span{font-size:2.2mm;margin-top:.8mm}
+.mini .foot{padding:2.6mm 4mm 3mm}
+.mini .foot .l1{font-size:2.4mm}
+.mini .foot .l2{font-size:2.1mm}
+.mini .foot .url{font-size:2.2mm}
+@media print{
+  html,body{background:#fff}
+  .sheet{margin:0;page-break-after:always}
+  .sheet:last-child{page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+var QR = "data:image/png;base64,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";
+var URL_TEXT = "doin7250-art.github.io/oryong-elevator/";
+
+function block(mini){
+  return ''
+  + '<div class="head">'
+  +   '<div class="org">오룡마을한화아파트 입주자대표회의</div>'
+  +   '<h1>엘리베이터 교체공사<br>하자 신고 안내</h1>'
+  +   '<p>타고 계신 엘리베이터에 문제가 있으면<br>휴대폰으로 QR을 찍어 바로 알려 주세요.</p>'
+  + '</div>'
+  + '<div class="pad" style="display:flex;flex-direction:column;flex:1;padding:0 ' + (mini ? '6mm' : '14mm') + '">'
+  +   '<div class="qrbox">'
+  +     '<div class="frame"><img src="'+QR+'" alt="하자 신고 페이지 QR코드"></div>'
+  +     '<div class="cap">휴대폰 카메라로 QR을 비춰 주세요'
+  +       '<small>카카오톡·네이버 앱의 QR 찍기도 됩니다</small></div>'
+  +   '</div>'
+  +   '<div class="steps">'
+  +     '<div class="step"><div class="n">1</div><div class="t">몇 동, 어느 엘리베이터인지 선택<small>1·2호 / 3·4호 / 5·6호 라인</small></div></div>'
+  +     '<div class="step"><div class="n">2</div><div class="t">하자 부위와 내용을 적기<small>문·버튼·소음·조명·바닥 등</small></div></div>'
+  +     '<div class="step"><div class="n">3</div><div class="t">사진을 찍어 함께 보내기<small>사진은 최대 3장, 없어도 접수됩니다</small></div></div>'
+  +   '</div>'
+  +   '<div class="warn">'
+  +     '<b>※ 색상·마감 등 디자인 관련 사항은<br>하자 대상에 해당하지 않습니다.</b>'
+  +     '<span>접수된 내용은 관리사무소에서 확인 후 조치합니다.</span>'
+  +   '</div>'
+  +   '<div class="foot">'
+  +     '<div class="l1">오룡마을한화아파트 관리사무소 · 입주자대표회의</div>'
+  +     '<div class="l2">신고 페이지 바로 열기</div>'
+  +     '<div class="url">' + URL_TEXT + '</div>'
+  +   '</div>'
+  + '</div>';
+}
+
+var n = new URLSearchParams(location.search).get('n') || '1';
+var root = document.getElementById('root');
+if (n === '2') {
+  root.innerHTML = '<div class="sheet"><div class="half mini">' + block(true) + '</div><div class="half mini">' + block(true) + '</div></div>';
+} else if (n === '4') {
+  root.innerHTML = '<div class="sheet"><div class="grid4">'
+    + '<div class="quarter mini">' + block(true) + '</div>'
+    + '<div class="quarter mini">' + block(true) + '</div>'
+    + '<div class="quarter mini">' + block(true) + '</div>'
+    + '<div class="quarter mini">' + block(true) + '</div>'
+    + '</div></div>';
+} else {
+  root.innerHTML = '<div class="sheet">' + block(false) + '</div>';
+}
+</script>
+</body>
+</html>
