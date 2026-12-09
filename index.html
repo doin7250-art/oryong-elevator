@@ -112,7 +112,7 @@ input[type=file]{display:none}
 .sum{background:#f7f9fb;border:1px solid var(--line);border-radius:14px;padding:4px 14px}
 .sum div{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px}
 .sum div:last-child{border-bottom:none}
-.sum .k{flex:0 0 88px;color:var(--gray);font-weight:700;font-size:14.5px;padding-top:2px}
+.sum .k{flex:0 0 96px;color:var(--gray);font-weight:700;font-size:14.5px;padding-top:2px}
 .sum .v{flex:1;font-weight:700;white-space:pre-wrap;word-break:break-word}
 .warnbox{margin-top:14px;background:#fff8e6;border:1px solid #f0b429;border-radius:12px;padding:12px 14px;font-size:14px;color:#7a4d00;font-weight:600;display:none}
 .warnbox.show{display:block}
@@ -417,7 +417,7 @@ function done(p, textOnly){
     var b = document.createElement("div"); b.className = "v"; b.textContent = v;
     d.appendChild(a); d.appendChild(b); box.appendChild(d);
   }
-  row("동·엘리베이터", p.dong + " · " + p.line);
+  row("동·라인", p.dong + " · " + p.line);
   row("하자 부위", p.part);
   row("상세 내용", p.detail);
   if (p.contact) row("연락처", p.contact);
