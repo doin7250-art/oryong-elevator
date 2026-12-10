@@ -166,11 +166,10 @@ footer {
 
 <script>
 /* ===== 설정 ===== */
-var SHEET_ID = "1dNv3d7bBC3BJzZyzACYEYCR6O0l-6Ifv1CC3ENOqSd0";
-var SHEET_NAME = "접수대장";
-var GVIZ_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq";
+/* 접수대장은 비공개 스프레드시트이고, 이 웹앱(Apps Script doGet)이 소유자 권한으로 안전한 항목만 골라 돌려준다.
+   F열(신고자 호수/연락처)은 서버에서부터 제외되어 이 페이지로 내려오지 않는다. */
+var API_URL = "https://script.google.com/macros/s/AKfycbwP2EXs8NOcvHz980w1-WsMvKX5B6x-IHvU3gtGcnIyVwv7Lq5Ys955LiQ3rj4s76jH/exec";
 var DONGS = ["전체", "1동", "2동", "3동", "4동", "5동", "6동", "7동", "8동"];
-var HEADER_WORDS = ["접수일시", "동", "엘리베이터 라인", "하자 부위", "하자 상세 내용", "신고자 호수/연락처", "사진", "처리상태"];
 
 var currentDong = "전체";
 var allItems = [];
@@ -180,40 +179,9 @@ var loadTimer = null;
 /* ===== 유틸 ===== */
 function $(id) { return document.getElementById(id); }
 
-function cellText(c) {
-  if (!c) return "";
-  if (c.f !== undefined && c.f !== null && String(c.f).trim() !== "") return String(c.f).trim();
-  if (c.v === undefined || c.v === null) return "";
-  return String(c.v).trim();
-}
-
-/* gviz가 날짜를 "Date(2026,11,9,12,30,0)" 형태로 줄 때 */
-function parseGvizDate(c) {
-  if (!c || typeof c.v !== "string") return null;
-  var m = /^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/.exec(c.v.trim());
-  if (!m) return null;
-  return new Date(
-    Number(m[1]), Number(m[2]), Number(m[3]),
-    Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)
-  );
-}
-
-function pad(n) { return (n < 10 ? "0" : "") + n; }
-
-function formatTs(c) {
-  var d = parseGvizDate(c);
-  if (d && !isNaN(d.getTime())) {
-    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
-      " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
-  }
-  return cellText(c);
-}
-
-function sortKey(c) {
-  var d = parseGvizDate(c);
-  if (d && !isNaN(d.getTime())) return d.getTime();
-  var t = cellText(c);
-  var m = /^(\d{4})[-.\/]\s*(\d{1,2})[-.\/]\s*(\d{1,2})(?:[ T.]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(t);
+/* 접수일시 "2026-12-10 13:05" */
+function parseTs(s) {
+  var m = /^(\d{4})[-.\/]\s*(\d{1,2})[-.\/]\s*(\d{1,2})(?:[ T.]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(String(s || "").trim());
   if (!m) return null;
   return new Date(
     Number(m[1]), Number(m[2]) - 1, Number(m[3]),
@@ -221,17 +189,12 @@ function sortKey(c) {
   ).getTime();
 }
 
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+
 function normDong(v) {
   var t = String(v || "").trim();
   if (/^\d+$/.test(t)) return t + "동";
   return t;
-}
-
-function isHeaderRow(texts) {
-  for (var i = 0; i < texts.length; i++) {
-    if (texts[i] && HEADER_WORDS.indexOf(texts[i]) !== -1) return true;
-  }
-  return false;
 }
 
 function isDone(status) {
@@ -349,7 +312,7 @@ function showError(msg) {
   box.className = "empty";
   box.innerHTML = "<strong>접수 현황을 불러오지 못했습니다.</strong>" +
     "잠시 후 새로고침을 눌러 주세요.<br>" +
-    "계속되면 관리사무소 시트의 공유 설정(링크 소지자 보기)을 확인해 주세요.";
+    "계속되면 관리사무소에 알려 주세요.";
   list.appendChild(box);
   $("statTotal").textContent = "–";
   $("statWait").textContent = "–";
@@ -365,45 +328,29 @@ function setLoading(on) {
 }
 
 /* ===== 데이터(JSONP) ===== */
-window.onGvizLoad = function (payload) {
+window.onStatusLoad = function (payload) {
   clearTimeout(loadTimer);
   setLoading(false);
 
-  if (!payload || payload.status !== "ok" || !payload.table) {
-    showError("시트 응답을 읽지 못했습니다.");
+  if (!payload || payload.ok === false || !Array.isArray(payload.items)) {
+    showError("현황 서버 응답을 읽지 못했습니다.");
     return;
   }
 
-  var rows = payload.table.rows || [];
-  var items = [];
-
-  rows.forEach(function (row) {
-    var cells = row.c || [];
-    var texts = cells.map(cellText);
-    if (!texts.join("").trim()) return;           // 완전 빈 행
-    if (isHeaderRow(texts)) return;                // 머리글 행 제외
-
-    var dong = normDong(texts[1]);
-    var detail = texts[4];
-    if (!dong && !detail) return;
-
-    var photoText = texts[6] || "";
-    var photos = photoText.split(/[\s,;]+/).filter(function (u) {
-      return /^https?:\/\//i.test(u);
-    });
-
-    items.push({
-      ts: formatTs(cells[0]),
-      sortKey: sortKey(cells[0]),
-      dong: dong,
-      line: texts[2] || "",
-      part: texts[3] || "",
-      detail: detail,
-      /* texts[5] = 신고자 호수/연락처 → 개인정보 보호를 위해 화면에 쓰지 않음 */
+  var items = payload.items.map(function (x) {
+    var photos = (x.photos || []).filter(function (u) { return /^https?:\/\//i.test(u); });
+    return {
+      ts: String(x.ts || "").trim(),
+      sortKey: parseTs(x.ts),
+      dong: normDong(x.dong),
+      line: String(x.line || "").trim(),
+      part: String(x.part || "").trim(),
+      detail: String(x.detail || "").trim(),
+      /* 신고자 호수·연락처는 서버 응답에 없음 */
       photos: photos,
-      status: texts[7] || "접수"
-    });
-  });
+      status: String(x.status || "").trim() || "접수"
+    };
+  }).filter(function (x) { return x.dong || x.detail; });
 
   /* 최신 접수가 위로: 날짜를 읽을 수 있으면 내림차순, 아니면 시트 역순 */
   var allDated = items.length > 0 && items.every(function (x) { return x.sortKey !== null; });
@@ -426,22 +373,19 @@ function loadData() {
   var seq = loadSeq;
   clearTimeout(loadTimer);
 
-  var old = document.getElementById("gvizScript");
+  var old = document.getElementById("statusScript");
   if (old && old.parentNode) old.parentNode.removeChild(old);
 
   setLoading(true);
 
   var s = document.createElement("script");
-  s.id = "gvizScript";
-  s.src = GVIZ_URL +
-    "?tqx=" + encodeURIComponent("responseHandler:onGvizLoad") +
-    "&sheet=" + encodeURIComponent(SHEET_NAME) +
-    "&_=" + Date.now();
+  s.id = "statusScript";
+  s.src = API_URL + "?callback=onStatusLoad&_=" + Date.now();
   s.onerror = function () {
     if (seq !== loadSeq) return;
     clearTimeout(loadTimer);
     setLoading(false);
-    showError("시트에 연결하지 못했습니다.");
+    showError("접수 현황 서버에 연결하지 못했습니다.");
   };
 
   loadTimer = setTimeout(function () {
