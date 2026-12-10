@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<title>오룡마을한화 엘리베이터 하자 현황</title>
+<style>
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --text: #111827;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --primary: #1a426e;
+  --primary-soft: #eaf1f8;
+  --accent: #d97706;
+  --accent-soft: #fef3c7;
+  --ok: #047857;
+  --ok-soft: #d1fae5;
+  --warn-soft: #fff7ed;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #60a5fa;
+    --primary-soft: #1e3a5f;
+    --accent: #fbbf24;
+    --accent-soft: #451a03;
+    --ok: #34d399;
+    --ok-soft: #064e3b;
+    --warn-soft: #2a1d0a;
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding: 16px 16px calc(28px + env(safe-area-inset-bottom));
+  -webkit-text-size-adjust: 100%;
+}
+.wrap { max-width: 900px; margin: 0 auto; }
+.header {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  margin-bottom: 14px;
+}
+.header h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.35; }
+.header .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.btn-refresh {
+  flex: 0 0 auto;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  white-space: nowrap; min-height: 38px;
+}
+.btn-refresh:disabled { opacity: .65; cursor: default; }
+.stats {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 8px; text-align: center;
+}
+.stat-num { font-size: 22px; font-weight: 800; color: var(--primary); line-height: 1.2; }
+.stat-num.wait { color: var(--accent); }
+.stat-num.done { color: var(--ok); }
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.links-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+}
+.link-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  text-decoration: none; background: var(--primary-soft); color: var(--primary);
+}
+.filter-row {
+  display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
+  scrollbar-width: thin;
+}
+.chip {
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  border-radius: 999px; padding: 6px 12px; font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; min-height: 34px;
+}
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+@media (prefers-color-scheme: dark) {
+  .chip.active { color: #0f172a; }
+}
+.list { display: flex; flex-direction: column; gap: 10px; }
+.item {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px;
+}
+.item-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.badge {
+  font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+  background: var(--primary-soft); color: var(--primary);
+}
+.badge-part { background: var(--accent-soft); color: var(--accent); }
+.badge-wait { background: var(--accent-soft); color: var(--accent); }
+.badge-done { background: var(--ok-soft); color: var(--ok); }
+.ts { font-size: 12px; color: var(--muted); }
+.detail { margin-top: 10px; font-size: 15px; white-space: pre-wrap; word-break: break-word; }
+.photo-wrap { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.photo-link {
+  display: inline-block; margin-top: 2px;
+  padding: 5px 10px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+  background: var(--primary-soft); color: var(--primary); text-decoration: none;
+}
+.empty {
+  background: var(--surface); border: 1px dashed var(--border); border-radius: 14px;
+  padding: 36px 16px; text-align: center; color: var(--muted); font-size: 14px;
+}
+.empty strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 6px; }
+.notice {
+  background: var(--warn-soft); border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; margin-top: 14px; font-size: 12.5px; color: var(--muted);
+}
+.notice b { color: var(--text); }
+footer {
+  margin-top: 18px; font-size: 12px; color: var(--muted); line-height: 1.6;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div>
+      <h1>🛗 엘리베이터 하자 접수 현황</h1>
+      <div class="sub">오룡마을한화아파트 · 접수대장 실시간 연동</div>
+      <div class="sub" id="updatedAt" aria-live="polite">불러오는 중…</div>
+    </div>
+    <button class="btn-refresh" id="refreshBtn" type="button">🔄 새로고침</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num" id="statTotal">–</div><div class="stat-label">전체 접수</div></div>
+    <div class="stat-card"><div class="stat-num wait" id="statWait">–</div><div class="stat-label">확인·대기</div></div>
+    <div class="stat-card"><div class="stat-num done" id="statDone">–</div><div class="stat-label">조치 완료</div></div>
+  </div>
+
+  <div class="links-bar">
+    <a class="link-btn" href="https://doin7250-art.github.io/oryong-elevator/">📝 주민 신고 페이지</a>
+    <a class="link-btn" href="https://doin7250-art.github.io/oryong-elevator/poster.html?n=1">🖨️ QR 포스터 인쇄</a>
+    <a class="link-btn" href="https://docs.google.com/spreadsheets/d/1dNv3d7bBC3BJzZyzACYEYCR6O0l-6Ifv1CC3ENOqSd0/edit" target="_blank" rel="noopener">📊 관리사무소 시트</a>
+  </div>
+
+  <div class="filter-row" id="dongFilters" role="group" aria-label="동별 필터"></div>
+  <div class="list" id="reportList" aria-live="polite"></div>
+
+  <div class="notice">
+    <b>개인정보 보호:</b> 신고자 호수·연락처는 이 페이지에 표시하지 않습니다. 확인이 필요하면 관리사무소 시트를 열어 주세요.
+  </div>
+
+  <footer>
+    자료: Google 스프레드시트 「접수대장」 (새로고침 시 실시간 조회) · 최신 접수가 위에 표시됩니다.<br>
+    ※ 색상·마감 등 디자인 관련 사항은 하자 대상에 해당하지 않습니다.
+  </footer>
+</div>
+
+<script>
+/* ===== 설정 ===== */
+var SHEET_ID = "1dNv3d7bBC3BJzZyzACYEYCR6O0l-6Ifv1CC3ENOqSd0";
+var SHEET_NAME = "접수대장";
+var GVIZ_URL = "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq";
+var DONGS = ["전체", "1동", "2동", "3동", "4동", "5동", "6동", "7동", "8동"];
+var HEADER_WORDS = ["접수일시", "동", "엘리베이터 라인", "하자 부위", "하자 상세 내용", "신고자 호수/연락처", "사진", "처리상태"];
+
+var currentDong = "전체";
+var allItems = [];
+var loadSeq = 0;
+var loadTimer = null;
+
+/* ===== 유틸 ===== */
+function $(id) { return document.getElementById(id); }
+
+function cellText(c) {
+  if (!c) return "";
+  if (c.f !== undefined && c.f !== null && String(c.f).trim() !== "") return String(c.f).trim();
+  if (c.v === undefined || c.v === null) return "";
+  return String(c.v).trim();
+}
+
+/* gviz가 날짜를 "Date(2026,11,9,12,30,0)" 형태로 줄 때 */
+function parseGvizDate(c) {
+  if (!c || typeof c.v !== "string") return null;
+  var m = /^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/.exec(c.v.trim());
+  if (!m) return null;
+  return new Date(
+    Number(m[1]), Number(m[2]), Number(m[3]),
+    Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)
+  );
+}
+
+function pad(n) { return (n < 10 ? "0" : "") + n; }
+
+function formatTs(c) {
+  var d = parseGvizDate(c);
+  if (d && !isNaN(d.getTime())) {
+    return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) +
+      " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+  return cellText(c);
+}
+
+function sortKey(c) {
+  var d = parseGvizDate(c);
+  if (d && !isNaN(d.getTime())) return d.getTime();
+  var t = cellText(c);
+  var m = /^(\d{4})[-.\/]\s*(\d{1,2})[-.\/]\s*(\d{1,2})(?:[ T.]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?/.exec(t);
+  if (!m) return null;
+  return new Date(
+    Number(m[1]), Number(m[2]) - 1, Number(m[3]),
+    Number(m[4] || 0), Number(m[5] || 0), Number(m[6] || 0)
+  ).getTime();
+}
+
+function normDong(v) {
+  var t = String(v || "").trim();
+  if (/^\d+$/.test(t)) return t + "동";
+  return t;
+}
+
+function isHeaderRow(texts) {
+  for (var i = 0; i < texts.length; i++) {
+    if (texts[i] && HEADER_WORDS.indexOf(texts[i]) !== -1) return true;
+  }
+  return false;
+}
+
+function isDone(status) {
+  return String(status || "").indexOf("완료") !== -1;
+}
+
+/* ===== 렌더 ===== */
+function renderFilters() {
+  var box = $("dongFilters");
+  box.innerHTML = "";
+  DONGS.forEach(function (d) {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip" + (currentDong === d ? " active" : "");
+    var cnt = d === "전체" ? allItems.length : allItems.filter(function (x) { return x.dong === d; }).length;
+    btn.textContent = cnt > 0 ? d + " (" + cnt + ")" : d;
+    btn.setAttribute("aria-pressed", currentDong === d ? "true" : "false");
+    btn.onclick = function () { currentDong = d; renderFilters(); renderList(); };
+    box.appendChild(btn);
+  });
+}
+
+function renderStats() {
+  var total = allItems.length;
+  var done = allItems.filter(function (x) { return isDone(x.status); }).length;
+  $("statTotal").textContent = total;
+  $("statWait").textContent = total - done;
+  $("statDone").textContent = done;
+}
+
+function renderList() {
+  var list = $("reportList");
+  var filtered = currentDong === "전체" ? allItems : allItems.filter(function (x) { return x.dong === currentDong; });
+
+  renderStats();
+  list.innerHTML = "";
+
+  if (filtered.length === 0) {
+    var empty = document.createElement("div");
+    empty.className = "empty";
+    if (currentDong === "전체") {
+      empty.innerHTML = "<strong>아직 접수된 하자 내역이 없습니다.</strong>엘리베이터에서 하자를 발견하시면 QR로 신고해 주세요.";
+    } else {
+      empty.innerHTML = "<strong>" + currentDong + "에 접수된 내역이 없습니다.</strong>다른 동을 선택해 보세요.";
+    }
+    list.appendChild(empty);
+    return;
+  }
+
+  filtered.forEach(function (item) {
+    var card = document.createElement("div");
+    card.className = "item";
+
+    var top = document.createElement("div");
+    top.className = "item-top";
+
+    var badges = document.createElement("div");
+    badges.className = "badges";
+
+    var bDong = document.createElement("span");
+    bDong.className = "badge";
+    bDong.textContent = item.line ? item.dong + " · " + item.line : item.dong;
+    badges.appendChild(bDong);
+
+    if (item.part) {
+      var bPart = document.createElement("span");
+      bPart.className = "badge badge-part";
+      bPart.textContent = item.part;
+      badges.appendChild(bPart);
+    }
+
+    var bStatus = document.createElement("span");
+    bStatus.className = "badge" + (isDone(item.status) ? " badge-done" : " badge-wait");
+    bStatus.textContent = item.status;
+    badges.appendChild(bStatus);
+
+    var ts = document.createElement("span");
+    ts.className = "ts";
+    ts.textContent = item.ts;
+
+    top.appendChild(badges);
+    top.appendChild(ts);
+    card.appendChild(top);
+
+    if (item.detail) {
+      var detail = document.createElement("div");
+      detail.className = "detail";
+      detail.textContent = item.detail;
+      card.appendChild(detail);
+    }
+
+    if (item.photos && item.photos.length > 0) {
+      var pWrap = document.createElement("div");
+      pWrap.className = "photo-wrap";
+      item.photos.forEach(function (url, idx) {
+        var a = document.createElement("a");
+        a.className = "photo-link";
+        a.href = url;
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.textContent = "📷 사진 " + (idx + 1) + " 보기";
+        pWrap.appendChild(a);
+      });
+      card.appendChild(pWrap);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+function showError(msg) {
+  var list = $("reportList");
+  list.innerHTML = "";
+  var box = document.createElement("div");
+  box.className = "empty";
+  box.innerHTML = "<strong>접수 현황을 불러오지 못했습니다.</strong>" +
+    "잠시 후 새로고침을 눌러 주세요.<br>" +
+    "계속되면 관리사무소 시트의 공유 설정(링크 소지자 보기)을 확인해 주세요.";
+  list.appendChild(box);
+  $("statTotal").textContent = "–";
+  $("statWait").textContent = "–";
+  $("statDone").textContent = "–";
+  $("updatedAt").textContent = msg || "조회 실패";
+}
+
+function setLoading(on) {
+  var btn = $("refreshBtn");
+  btn.disabled = on;
+  btn.textContent = on ? "불러오는 중…" : "🔄 새로고침";
+  if (on) $("updatedAt").textContent = "불러오는 중…";
+}
+
+/* ===== 데이터(JSONP) ===== */
+window.onGvizLoad = function (payload) {
+  clearTimeout(loadTimer);
+  setLoading(false);
+
+  if (!payload || payload.status !== "ok" || !payload.table) {
+    showError("시트 응답을 읽지 못했습니다.");
+    return;
+  }
+
+  var rows = payload.table.rows || [];
+  var items = [];
+
+  rows.forEach(function (row) {
+    var cells = row.c || [];
+    var texts = cells.map(cellText);
+    if (!texts.join("").trim()) return;           // 완전 빈 행
+    if (isHeaderRow(texts)) return;                // 머리글 행 제외
+
+    var dong = normDong(texts[1]);
+    var detail = texts[4];
+    if (!dong && !detail) return;
+
+    var photoText = texts[6] || "";
+    var photos = photoText.split(/[\s,;]+/).filter(function (u) {
+      return /^https?:\/\//i.test(u);
+    });
+
+    items.push({
+      ts: formatTs(cells[0]),
+      sortKey: sortKey(cells[0]),
+      dong: dong,
+      line: texts[2] || "",
+      part: texts[3] || "",
+      detail: detail,
+      /* texts[5] = 신고자 호수/연락처 → 개인정보 보호를 위해 화면에 쓰지 않음 */
+      photos: photos,
+      status: texts[7] || "접수"
+    });
+  });
+
+  /* 최신 접수가 위로: 날짜를 읽을 수 있으면 내림차순, 아니면 시트 역순 */
+  var allDated = items.length > 0 && items.every(function (x) { return x.sortKey !== null; });
+  if (allDated) {
+    items.sort(function (a, b) { return b.sortKey - a.sortKey; });
+  } else {
+    items.reverse();
+  }
+
+  allItems = items;
+  renderFilters();
+  renderList();
+
+  var now = new Date();
+  $("updatedAt").textContent = "마지막 갱신 " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + " · 접수 " + items.length + "건";
+};
+
+function loadData() {
+  loadSeq += 1;
+  var seq = loadSeq;
+  clearTimeout(loadTimer);
+
+  var old = document.getElementById("gvizScript");
+  if (old && old.parentNode) old.parentNode.removeChild(old);
+
+  setLoading(true);
+
+  var s = document.createElement("script");
+  s.id = "gvizScript";
+  s.src = GVIZ_URL +
+    "?tqx=" + encodeURIComponent("responseHandler:onGvizLoad") +
+    "&sheet=" + encodeURIComponent(SHEET_NAME) +
+    "&_=" + Date.now();
+  s.onerror = function () {
+    if (seq !== loadSeq) return;
+    clearTimeout(loadTimer);
+    setLoading(false);
+    showError("시트에 연결하지 못했습니다.");
+  };
+
+  loadTimer = setTimeout(function () {
+    if (seq !== loadSeq) return;
+    setLoading(false);
+    showError("응답이 지연되고 있습니다.");
+  }, 15000);
+
+  document.body.appendChild(s);
+}
+
+$("refreshBtn").onclick = loadData;
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible") loadData();
+});
+
+renderFilters();
+renderList();
+loadData();
+</script>
+</body>
+</html>
