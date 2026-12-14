@@ -686,12 +686,34 @@ function buildPdfHtml(items, startDate, endDate, dong) {
   return html;
 }
 
-function openPrintDialog() {
+/* 인쇄 창의 ‘PDF로 저장’에 제안되는 파일 이름 */
+function pdfFileTitle(startDate, endDate, dong) {
+  var tagS = startDate ? startDate.replace(/-/g, "") : "전체";
+  var tagE = endDate ? endDate.replace(/-/g, "") : "현재";
+  var dongTag = (!dong || dong === "전체") ? "전체동" : dong;
+  return "오룡마을한화_엘리베이터_하자보고서_" + dongTag + "_" + tagS + "_" + tagE;
+}
+
+var savedTitle = null;
+function restoreDocTitle() {
+  if (savedTitle) {
+    document.title = savedTitle;
+    savedTitle = null;
+  }
+}
+
+function openPrintDialog(fileTitle) {
   var btn = $("pdfBtn");
   var label = btn.textContent;
   btn.disabled = true;
   btn.textContent = "보고서 준비 중…";
   setPdfStatus("A4 보고서를 만들고 있습니다…", false);
+
+  /* 인쇄 창이 ‘PDF로 저장’ 파일 이름으로 문서 제목을 쓰므로 잠시 바꿔 둔다 */
+  if (fileTitle) {
+    if (!savedTitle) savedTitle = document.title;
+    document.title = fileTitle;
+  }
 
   window.setTimeout(function () {
     var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : null;
@@ -702,8 +724,10 @@ function openPrintDialog() {
         window.print();
         setPdfStatus("인쇄 창이 열렸습니다. 프린터 대신 ‘PDF로 저장’을 선택하세요.", false);
       } catch (e) {
+        restoreDocTitle();
         setPdfStatus("이 브라우저에서는 인쇄 창을 열 수 없습니다. PC 크롬·엣지에서 다시 시도해 주세요.", true);
       }
+      window.setTimeout(restoreDocTitle, 120000);
     };
     if (fontsReady && fontsReady.then) fontsReady.then(go).catch(go);
     else go();
@@ -727,7 +751,7 @@ function generatePdfReport() {
   }
 
   $("printReport").innerHTML = buildPdfHtml(items, startDate, endDate, dong);
-  openPrintDialog();
+  openPrintDialog(pdfFileTitle(startDate, endDate, dong));
 }
 
 /* 프리셋 */
@@ -777,6 +801,7 @@ window.addEventListener("afterprint", function () {
   var btn = $("pdfBtn");
   btn.disabled = false;
   btn.textContent = "📥 PDF 만들기";
+  restoreDocTitle();
 });
 
 /* ===== 데이터(JSONP) ===== */
