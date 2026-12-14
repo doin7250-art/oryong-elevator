@@ -78,6 +78,46 @@ body {
   padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 600;
   text-decoration: none; background: var(--primary-soft); color: var(--primary);
 }
+
+/* ===== 기간별 PDF 보고서 패널 (화면) ===== */
+.pdf-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px; margin-bottom: 16px;
+}
+.pdf-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.pdf-title { font-size: 14.5px; font-weight: 700; }
+.pdf-count { font-size: 12.5px; font-weight: 700; color: var(--primary); }
+.pdf-presets { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.preset-btn {
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  border-radius: 8px; padding: 6px 11px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  min-height: 32px;
+}
+.preset-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.pdf-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+@media (min-width: 620px) {
+  .pdf-controls { grid-template-columns: 1fr 1fr 130px auto; align-items: end; }
+}
+.field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.field input, .field select {
+  width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit; min-height: 38px;
+}
+.btn-pdf {
+  width: 100%; border: none; background: var(--primary); color: #fff;
+  border-radius: 10px; padding: 10px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; min-height: 38px;
+}
+.btn-pdf:disabled { opacity: .55; cursor: default; }
+@media (prefers-color-scheme: dark) { .btn-pdf { color: #0f172a; } }
+.pdf-status { margin-top: 8px; font-size: 12.5px; color: var(--muted); display: none; line-height: 1.55; }
+.pdf-status.show { display: block; }
+.pdf-status.err { color: var(--accent); }
+.pdf-hint { margin-top: 8px; font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+
 .filter-row {
   display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px;
   scrollbar-width: thin;
@@ -126,6 +166,106 @@ body {
 footer {
   margin-top: 18px; font-size: 12px; color: var(--muted); line-height: 1.6;
 }
+
+/* ===== A4 보고서 영역 (화면에서는 숨김, 인쇄에서만 표시) ===== */
+#printReport { display: none; }
+
+@media print {
+  @page { size: A4 portrait; margin: 13mm 12mm 14mm; }
+
+  html {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  html, body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    font-size: 9pt;
+    line-height: 1.35;
+  }
+  /* 일반 화면 UI는 인쇄에서 모두 숨기고 보고서만 출력 */
+  .wrap { display: none !important; }
+  #printReport { display: block !important; }
+  #printReport * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .pr-head {
+    border-bottom: 1.6pt solid #1a426e;
+    padding-bottom: 6pt;
+    margin-bottom: 9pt;
+  }
+  .pr-title {
+    font-size: 14.5pt; font-weight: 800; color: #1a426e; letter-spacing: -0.3pt;
+  }
+  .pr-meta { margin-top: 3pt; font-size: 8pt; color: #4b5563; }
+  .pr-sec {
+    font-size: 10pt; font-weight: 700; color: #1a426e;
+    margin: 11pt 0 5pt 0;
+  }
+
+  .pr-table {
+    width: 100%; border-collapse: collapse; table-layout: fixed;
+  }
+  .pr-table th, .pr-table td {
+    border: 0.45pt solid #c7cdd4;
+    padding: 3pt 3.4pt;
+    vertical-align: top;
+    font-size: 7.6pt;
+    line-height: 1.34;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    color: #111827;
+  }
+  .pr-table th {
+    background: #1a426e !important;
+    color: #ffffff !important;
+    font-weight: 700;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .pr-table thead { display: table-header-group; }
+  .pr-table tr { page-break-inside: avoid; break-inside: avoid; }
+  .pr-table tbody tr:nth-child(even) td { background: #f7f9fb !important; }
+
+  /* 요약 표 */
+  .pr-summary td { text-align: center; }
+  .pr-summary .num { font-size: 12pt; font-weight: 800; color: #1a426e; line-height: 1.25; }
+  .pr-summary .num.wait { color: #b45309; }
+  .pr-summary .num.done { color: #047857; }
+  .pr-summary .k {
+    background: #eef4fa !important; color: #1a426e; font-weight: 700; text-align: center;
+  }
+  .pr-summary .v { text-align: left; }
+
+  /* 상세 표 */
+  .pr-detail td.c { text-align: center; }
+  .pr-detail td.ts { font-size: 7.2pt; }
+  .pr-detail a {
+    color: #1a426e; text-decoration: underline; white-space: nowrap;
+  }
+  .pr-empty { font-size: 8.4pt; color: #4b5563; padding: 10pt 0; }
+
+  /* 사진 링크 목록 */
+  .pr-photos { margin-top: 4pt; }
+  .pr-photo-item {
+    font-size: 6.9pt; color: #374151; line-height: 1.45;
+    padding: 1pt 0; border-bottom: 0.3pt dotted #d1d5db;
+    word-break: break-all; overflow-wrap: anywhere;
+  }
+  .pr-photo-item b { color: #1a426e; }
+
+  .pr-foot {
+    margin-top: 12pt; padding-top: 5pt; border-top: 0.45pt solid #c7cdd4;
+    font-size: 7.4pt; color: #4b5563; line-height: 1.5;
+  }
+  .pr-sign {
+    margin-top: 8pt; font-size: 8.2pt; color: #111827; text-align: right;
+  }
+}
 </style>
 </head>
 <body>
@@ -151,6 +291,46 @@ footer {
     <a class="link-btn" href="https://docs.google.com/spreadsheets/d/1dNv3d7bBC3BJzZyzACYEYCR6O0l-6Ifv1CC3ENOqSd0/edit" target="_blank" rel="noopener">📊 관리사무소 시트</a>
   </div>
 
+  <div class="pdf-box">
+    <div class="pdf-head">
+      <div class="pdf-title">📄 기간별 PDF 보고서</div>
+      <div class="pdf-count" id="pdfMatchCount">해당 내역 0건</div>
+    </div>
+    <div class="pdf-presets" role="group" aria-label="기간 빠른 선택">
+      <button type="button" class="preset-btn active" data-preset="all">전체 기간</button>
+      <button type="button" class="preset-btn" data-preset="today">오늘</button>
+      <button type="button" class="preset-btn" data-preset="7d">최근 7일</button>
+      <button type="button" class="preset-btn" data-preset="month">이번 달</button>
+    </div>
+    <div class="pdf-controls">
+      <div class="field">
+        <label for="pdfStart">시작일</label>
+        <input type="date" id="pdfStart">
+      </div>
+      <div class="field">
+        <label for="pdfEnd">종료일</label>
+        <input type="date" id="pdfEnd">
+      </div>
+      <div class="field">
+        <label for="pdfDong">대상 동</label>
+        <select id="pdfDong">
+          <option value="전체">전체 동</option>
+          <option value="1동">1동</option>
+          <option value="2동">2동</option>
+          <option value="3동">3동</option>
+          <option value="4동">4동</option>
+          <option value="5동">5동</option>
+          <option value="6동">6동</option>
+          <option value="7동">7동</option>
+          <option value="8동">8동</option>
+        </select>
+      </div>
+      <button type="button" class="btn-pdf" id="pdfBtn">📥 PDF 만들기</button>
+    </div>
+    <div class="pdf-status" id="pdfStatus" role="status" aria-live="polite"></div>
+    <div class="pdf-hint">※ 버튼을 누르면 A4 보고서가 만들어지고 인쇄 창이 열립니다. 인쇄 창에서 프린터 대신 <b>“PDF로 저장”</b>을 선택하면 파일로 받을 수 있습니다(PC·휴대폰 모두).</div>
+  </div>
+
   <div class="filter-row" id="dongFilters" role="group" aria-label="동별 필터"></div>
   <div class="list" id="reportList" aria-live="polite"></div>
 
@@ -163,6 +343,9 @@ footer {
     ※ 색상·마감 등 디자인 관련 사항은 하자 대상에 해당하지 않습니다.
   </footer>
 </div>
+
+<!-- 인쇄 전용 A4 보고서 (화면에서는 보이지 않음) -->
+<div id="printReport" aria-hidden="true"></div>
 
 <script>
 /* ===== 설정 ===== */
@@ -327,6 +510,275 @@ function setLoading(on) {
   if (on) $("updatedAt").textContent = "불러오는 중…";
 }
 
+/* ===== 기간별 PDF 보고서 (정적 페이지: A4 보고서 렌더 후 인쇄) ===== */
+function escHtml(v) {
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function fmtDateInput(d) {
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+
+function dateOf(item) {
+  var d = String(item.ts || "").slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : "";
+}
+
+function getPdfItems() {
+  var s = $("pdfStart").value;
+  var e = $("pdfEnd").value;
+  var dong = $("pdfDong").value;
+  return allItems.filter(function (item) {
+    if (dong !== "전체" && item.dong !== dong) return false;
+    var d = dateOf(item);
+    if (s && d && d < s) return false;
+    if (e && d && d > e) return false;
+    return true;
+  });
+}
+
+function updatePdfCount() {
+  var cnt = getPdfItems().length;
+  $("pdfMatchCount").textContent = "해당 내역 " + cnt + "건";
+}
+
+function setPdfStatus(msg, isErr) {
+  var el = $("pdfStatus");
+  if (!msg) { el.className = "pdf-status"; el.textContent = ""; return; }
+  el.className = "pdf-status show" + (isErr ? " err" : "");
+  el.textContent = msg;
+}
+
+function buildPdfHtml(items, startDate, endDate, dong) {
+  var total = items.length;
+  var done = 0, photoCnt = 0;
+  items.forEach(function (x) {
+    if (isDone(x.status)) done += 1;
+    if (x.photos && x.photos.length) photoCnt += 1;
+  });
+  var wait = total - done;
+
+  /* 동별 분포 */
+  var dongCount = {}, dongOrder = [];
+  items.forEach(function (x) {
+    var k = x.dong || "미상";
+    if (!(k in dongCount)) { dongCount[k] = 0; dongOrder.push(k); }
+    dongCount[k] += 1;
+  });
+  dongOrder.sort(function (a, b) {
+    var na = parseInt(a, 10), nb = parseInt(b, 10);
+    if (isNaN(na) && isNaN(nb)) return a < b ? -1 : 1;
+    if (isNaN(na)) return 1;
+    if (isNaN(nb)) return -1;
+    return na - nb;
+  });
+  var dongSummary = dongOrder.length
+    ? dongOrder.map(function (k) { return k + " " + dongCount[k] + "건"; }).join(", ")
+    : "해당 내역 없음";
+
+  /* 유형별 분포 */
+  var partCount = {}, partOrder = [];
+  items.forEach(function (x) {
+    String(x.part || "기타").split(",").forEach(function (p) {
+      p = p.trim();
+      if (!p) return;
+      if (!(p in partCount)) { partCount[p] = 0; partOrder.push(p); }
+      partCount[p] += 1;
+    });
+  });
+  partOrder.sort(function (a, b) { return partCount[b] - partCount[a]; });
+  var partSummary = partOrder.length
+    ? partOrder.map(function (k) { return k + " " + partCount[k] + "건"; }).join(", ")
+    : "-";
+
+  /* 기간 문구 */
+  var periodLabel;
+  if (startDate && endDate) periodLabel = startDate + " ~ " + endDate;
+  else if (startDate) periodLabel = startDate + " 이후";
+  else if (endDate) periodLabel = endDate + " 이전";
+  else periodLabel = "전체 기간";
+  var dongLabel = (!dong || dong === "전체") ? "전체 동" : dong;
+
+  var now = new Date();
+  var nowStr = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) +
+    " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+
+  var html = "";
+  html += '<div class="pr-head">';
+  html += '<div class="pr-title">오룡마을한화아파트 엘리베이터 하자 접수 보고서</div>';
+  html += '<div class="pr-meta">조회 기간: ' + escHtml(periodLabel) +
+    ' &nbsp;|&nbsp; 대상: ' + escHtml(dongLabel) +
+    ' &nbsp;|&nbsp; 생성일시: ' + escHtml(nowStr) + '</div>';
+  html += '</div>';
+
+  /* 요약 + 분포 */
+  html += '<table class="pr-table pr-summary">';
+  html += '<colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>';
+  html += '<thead><tr><th>전체 접수</th><th>확인·대기</th><th>조치 완료</th><th>사진 첨부</th></tr></thead>';
+  html += '<tbody>';
+  html += '<tr><td class="num">' + total + '건</td><td class="num wait">' + wait + '건</td>' +
+    '<td class="num done">' + done + '건</td><td class="num">' + photoCnt + '건</td></tr>';
+  html += '<tr><td class="k">동별 분포</td><td class="v" colspan="3">' + escHtml(dongSummary) + '</td></tr>';
+  html += '<tr><td class="k">유형별 분포</td><td class="v" colspan="3">' + escHtml(partSummary) + '</td></tr>';
+  html += '</tbody></table>';
+
+  html += '<div class="pr-sec">상세 접수 내역 (' + total + '건)</div>';
+
+  if (total === 0) {
+    html += '<div class="pr-empty">선택한 기간 및 조건에 해당하는 접수 내역이 없습니다.</div>';
+  } else {
+    /* 시간순(오래된 순) 정렬 */
+    var ordered = items.slice().sort(function (a, b) {
+      var ka = a.sortKey === null || a.sortKey === undefined ? Infinity : a.sortKey;
+      var kb = b.sortKey === null || b.sortKey === undefined ? Infinity : b.sortKey;
+      return ka - kb;
+    });
+
+    html += '<table class="pr-table pr-detail">';
+    html += '<colgroup><col style="width:5%"><col style="width:11%"><col style="width:12%">' +
+      '<col style="width:14%"><col style="width:43%"><col style="width:8%"><col style="width:7%"></colgroup>';
+    html += '<thead><tr><th>No</th><th>접수일시</th><th>동 / 라인</th><th>하자 부위</th>' +
+      '<th>하자 상세 내용</th><th>사진</th><th>상태</th></tr></thead><tbody>';
+
+    var photoLines = [];
+    ordered.forEach(function (x, i) {
+      var no = i + 1;
+      var photoCell = "-";
+      if (x.photos && x.photos.length) {
+        photoCell = x.photos.map(function (u, idx) {
+          photoLines.push({ no: no, idx: idx + 1, url: u });
+          return '<a href="' + escHtml(u) + '">사진' + (idx + 1) + '</a>';
+        }).join('<br>');
+      }
+      var loc = escHtml(x.dong) + (x.line ? '<br>' + escHtml(x.line) : "");
+      var detail = escHtml(x.detail).replace(/\n/g, "<br>");
+      html += '<tr>';
+      html += '<td class="c">' + no + '</td>';
+      html += '<td class="c ts">' + escHtml(x.ts || "-") + '</td>';
+      html += '<td class="c">' + loc + '</td>';
+      html += '<td class="c">' + escHtml(x.part || "-") + '</td>';
+      html += '<td>' + (detail || "-") + '</td>';
+      html += '<td class="c">' + photoCell + '</td>';
+      html += '<td class="c">' + escHtml(x.status || "-") + '</td>';
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+
+    if (photoLines.length) {
+      html += '<div class="pr-sec">사진 링크 (' + photoLines.length + '장)</div>';
+      html += '<div class="pr-photos">';
+      photoLines.forEach(function (p) {
+        html += '<div class="pr-photo-item"><b>No.' + p.no + ' 사진' + p.idx + '</b> ' +
+          escHtml(p.url) + '</div>';
+      });
+      html += '</div>';
+    }
+  }
+
+  html += '<div class="pr-sign">작성: 오룡마을한화아파트 입주자대표회의 &nbsp;&nbsp; 확인: 관리사무소 (인)</div>';
+  html += '<div class="pr-foot">자료: 접수대장(Google 스프레드시트) 실시간 조회 · 신고자 호수·연락처는 보고서에 포함하지 않습니다.' +
+    '<br>※ 색상·마감 등 디자인 관련 사항은 하자 대상에 해당하지 않습니다.</div>';
+
+  return html;
+}
+
+function openPrintDialog() {
+  var btn = $("pdfBtn");
+  var label = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "보고서 준비 중…";
+  setPdfStatus("A4 보고서를 만들고 있습니다…", false);
+
+  window.setTimeout(function () {
+    var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : null;
+    var go = function () {
+      btn.disabled = false;
+      btn.textContent = label;
+      try {
+        window.print();
+        setPdfStatus("인쇄 창이 열렸습니다. 프린터 대신 ‘PDF로 저장’을 선택하세요.", false);
+      } catch (e) {
+        setPdfStatus("이 브라우저에서는 인쇄 창을 열 수 없습니다. PC 크롬·엣지에서 다시 시도해 주세요.", true);
+      }
+    };
+    if (fontsReady && fontsReady.then) fontsReady.then(go).catch(go);
+    else go();
+  }, 60);
+}
+
+function generatePdfReport() {
+  var startDate = $("pdfStart").value;
+  var endDate = $("pdfEnd").value;
+  var dong = $("pdfDong").value;
+
+  if (startDate && endDate && startDate > endDate) {
+    setPdfStatus("시작일이 종료일보다 늦습니다. 날짜를 다시 확인해 주세요.", true);
+    return;
+  }
+
+  var items = getPdfItems();
+  if (items.length === 0) {
+    setPdfStatus("선택한 조건에 해당하는 접수 내역이 없습니다. 기간이나 동을 다시 선택해 주세요.", true);
+    return;
+  }
+
+  $("printReport").innerHTML = buildPdfHtml(items, startDate, endDate, dong);
+  openPrintDialog();
+}
+
+/* 프리셋 */
+document.querySelectorAll(".preset-btn").forEach(function (btn) {
+  btn.onclick = function () {
+    document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+    btn.classList.add("active");
+    var p = btn.dataset.preset;
+    var now = new Date();
+    var sEl = $("pdfStart"), eEl = $("pdfEnd");
+    if (p === "all") {
+      sEl.value = "";
+      eEl.value = "";
+    } else if (p === "today") {
+      var t = fmtDateInput(now);
+      sEl.value = t;
+      eEl.value = t;
+    } else if (p === "7d") {
+      var prev = new Date(now.getTime());
+      prev.setDate(prev.getDate() - 6);
+      sEl.value = fmtDateInput(prev);
+      eEl.value = fmtDateInput(now);
+    } else if (p === "month") {
+      var first = new Date(now.getFullYear(), now.getMonth(), 1);
+      sEl.value = fmtDateInput(first);
+      eEl.value = fmtDateInput(now);
+    }
+    setPdfStatus("", false);
+    updatePdfCount();
+  };
+});
+
+["pdfStart", "pdfEnd"].forEach(function (id) {
+  $(id).addEventListener("change", function () {
+    document.querySelectorAll(".preset-btn").forEach(function (b) { b.classList.remove("active"); });
+    setPdfStatus("", false);
+    updatePdfCount();
+  });
+});
+$("pdfDong").addEventListener("change", function () {
+  setPdfStatus("", false);
+  updatePdfCount();
+});
+$("pdfBtn").onclick = generatePdfReport;
+
+window.addEventListener("afterprint", function () {
+  var btn = $("pdfBtn");
+  btn.disabled = false;
+  btn.textContent = "📥 PDF 만들기";
+});
+
 /* ===== 데이터(JSONP) ===== */
 window.onStatusLoad = function (payload) {
   clearTimeout(loadTimer);
@@ -363,6 +815,7 @@ window.onStatusLoad = function (payload) {
   allItems = items;
   renderFilters();
   renderList();
+  updatePdfCount();
 
   var now = new Date();
   $("updatedAt").textContent = "마지막 갱신 " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + " · 접수 " + items.length + "건";
