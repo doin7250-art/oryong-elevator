@@ -427,7 +427,7 @@ footer {
 <script>
 /* ===== 설정 ===== */
 /* 접수대장은 비공개 스프레드시트이고, 이 웹앱(Apps Script doGet)이 소유자 권한으로 안전한 항목만 골라 돌려준다.
-   F열(신고자 호수/연락처)은 서버에서부터 제외되어 이 페이지로 내려오지 않는다. */
+   F열(신고자 호수/연락처)은 관리사무소 코드(admin_key)가 서버에서 일치할 때만 내려오고, 평소에는 이 페이지로 오지 않는다. */
 var API_URL = "https://script.google.com/macros/s/AKfycbwP2EXs8NOcvHz980w1-WsMvKX5B6x-IHvU3gtGcnIyVwv7Lq5Ys955LiQ3rj4s76jH/exec";
 var DONGS = ["전체", "1동", "2동", "3동", "4동", "5동", "6동", "7동", "8동"];
 
