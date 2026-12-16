@@ -52,6 +52,7 @@ body {
 }
 .header h1 { font-size: 19px; font-weight: 800; letter-spacing: -0.3px; line-height: 1.35; }
 .header .sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+.header-actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
 .btn-refresh {
   flex: 0 0 auto;
   border: 1px solid var(--border); background: var(--surface); color: var(--text);
@@ -59,6 +60,13 @@ body {
   white-space: nowrap; min-height: 38px;
 }
 .btn-refresh:disabled { opacity: .65; cursor: default; }
+.btn-admin {
+  flex: 0 0 auto;
+  border: 1px solid var(--primary); background: var(--primary-soft); color: var(--primary);
+  border-radius: 10px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer;
+  white-space: nowrap; min-height: 38px;
+}
+.btn-admin.unlocked { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
 .stats {
   display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px;
 }
@@ -131,6 +139,53 @@ body {
 @media (prefers-color-scheme: dark) {
   .chip.active { color: #0f172a; }
 }
+.admin-banner {
+  background: var(--ok-soft); border: 1px solid var(--ok); color: var(--ok);
+  border-radius: 12px; padding: 10px 14px; margin-bottom: 12px;
+  font-size: 12.5px; font-weight: 700; line-height: 1.5;
+}
+.admin-filter {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 9px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.admin-filter input { width: 18px; height: 18px; accent-color: var(--primary); }
+.admin-filter[hidden] { display: none; }
+.contact-line {
+  margin-top: 10px; display: inline-block;
+  background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok);
+  border-radius: 8px; padding: 5px 10px; font-size: 13.5px; font-weight: 700;
+  word-break: break-word;
+}
+
+/* 관리사무소 코드 입력 모달 */
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(15, 23, 42, .55);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal {
+  width: 100%; max-width: 360px; background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.28);
+}
+.modal h2 { font-size: 16px; font-weight: 800; margin-bottom: 8px; }
+.modal p { font-size: 12.5px; color: var(--muted); line-height: 1.55; margin-bottom: 12px; }
+.modal input {
+  width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  border-radius: 10px; padding: 10px 12px; font-size: 15px; font-family: inherit; min-height: 42px;
+}
+.modal-msg { min-height: 18px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.modal-actions { display: flex; gap: 8px; margin-top: 12px; }
+.modal-actions button {
+  flex: 1; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; font-weight: 700;
+  cursor: pointer; min-height: 40px; font-family: inherit;
+}
+.btn-cancel { border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.btn-ok { border: none; background: var(--primary); color: #fff; }
+@media (prefers-color-scheme: dark) { .btn-ok { color: #0f172a; } }
+
 .list { display: flex; flex-direction: column; gap: 10px; }
 .item {
   background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
@@ -276,8 +331,13 @@ footer {
       <div class="sub">오룡마을한화아파트 · 접수대장 실시간 연동</div>
       <div class="sub" id="updatedAt" aria-live="polite">불러오는 중…</div>
     </div>
-    <button class="btn-refresh" id="refreshBtn" type="button">🔄 새로고침</button>
+    <div class="header-actions">
+      <button class="btn-admin" id="adminBtn" type="button">🔐 관리사무소 보기</button>
+      <button class="btn-refresh" id="refreshBtn" type="button">🔄 새로고침</button>
+    </div>
   </div>
+
+  <div class="admin-banner" id="adminBanner" hidden>🔓 관리사무소 모드 · 신고자 세대/연락처가 표시됩니다. 확인이 끝나면 ‘해제’를 눌러 주세요.</div>
 
   <div class="stats">
     <div class="stat-card"><div class="stat-num" id="statTotal">–</div><div class="stat-label">전체 접수</div></div>
@@ -332,9 +392,12 @@ footer {
   </div>
 
   <div class="filter-row" id="dongFilters" role="group" aria-label="동별 필터"></div>
+  <label class="admin-filter" id="contactOnlyWrap" hidden>
+    <input type="checkbox" id="contactOnly"> 🏠 호수/연락처 남긴 건만 보기
+  </label>
   <div class="list" id="reportList" aria-live="polite"></div>
 
-  <div class="notice">
+  <div class="notice" id="privacyNotice">
     <b>개인정보 보호:</b> 신고자 호수·연락처는 이 페이지에 표시하지 않습니다. 신고 내용 확인이 필요하면 관리사무소에 문의해 주세요.
   </div>
 
@@ -342,6 +405,20 @@ footer {
     자료: Google 스프레드시트 「접수대장」 (새로고침 시 실시간 조회) · 최신 접수가 위에 표시됩니다.<br>
     ※ 색상·마감 등 디자인 관련 사항은 하자 대상에 해당하지 않습니다.
   </footer>
+</div>
+
+<!-- 관리사무소 코드 입력 창 -->
+<div class="modal-backdrop" id="adminModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <h2 id="adminModalTitle">🔐 관리사무소 보기</h2>
+    <p>관리사무소 전용 코드를 입력하면 신고자 호수·연락처를 확인할 수 있습니다. 코드를 모르면 그냥 닫아 주세요.</p>
+    <input type="password" id="adminKeyInput" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="관리사무소 코드">
+    <div class="modal-msg" id="adminModalMsg" role="alert"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" id="adminCancelBtn">취소</button>
+      <button type="button" class="btn-ok" id="adminOkBtn">확인</button>
+    </div>
+  </div>
 </div>
 
 <!-- 인쇄 전용 A4 보고서 (화면에서는 보이지 않음) -->
@@ -358,6 +435,15 @@ var currentDong = "전체";
 var allItems = [];
 var loadSeq = 0;
 var loadTimer = null;
+
+/* ===== 관리사무소 모드 =====
+   코드는 이 파일에 적지 않는다. 관리사무소가 창에서 입력하면 sessionStorage에만 보관하고,
+   조회 요청에만 불러 쓴다. 서버(doGet)가 일치하는 키에만 admin:true와 contact를 내려준다. */
+var ADMIN_STORAGE_KEY = "oryongAdminKey";
+var adminKey = "";
+try { adminKey = sessionStorage.getItem(ADMIN_STORAGE_KEY) || ""; } catch (e) { adminKey = ""; }
+var isAdminMode = false;
+var contactOnly = false;
 
 /* ===== 유틸 ===== */
 function $(id) { return document.getElementById(id); }
@@ -411,6 +497,9 @@ function renderStats() {
 function renderList() {
   var list = $("reportList");
   var filtered = currentDong === "전체" ? allItems : allItems.filter(function (x) { return x.dong === currentDong; });
+  if (isAdminMode && contactOnly) {
+    filtered = filtered.filter(function (x) { return !!x.contact; });
+  }
 
   renderStats();
   list.innerHTML = "";
@@ -418,7 +507,9 @@ function renderList() {
   if (filtered.length === 0) {
     var empty = document.createElement("div");
     empty.className = "empty";
-    if (currentDong === "전체") {
+    if (isAdminMode && contactOnly) {
+      empty.innerHTML = "<strong>호수/연락처를 남긴 접수가 없습니다.</strong>체크박스를 해제하면 전체 내역을 볼 수 있습니다.";
+    } else if (currentDong === "전체") {
       empty.innerHTML = "<strong>아직 접수된 하자 내역이 없습니다.</strong>엘리베이터에서 하자를 발견하시면 QR로 신고해 주세요.";
     } else {
       empty.innerHTML = "<strong>" + currentDong + "에 접수된 내역이 없습니다.</strong>다른 동을 선택해 보세요.";
@@ -461,6 +552,14 @@ function renderList() {
     top.appendChild(badges);
     top.appendChild(ts);
     card.appendChild(top);
+
+    /* 관리사무소 모드에서만 세대/연락처 표시 */
+    if (isAdminMode && item.contact) {
+      var contact = document.createElement("div");
+      contact.className = "contact-line";
+      contact.textContent = "🏠 세대/연락처: " + item.contact;
+      card.appendChild(contact);
+    }
 
     if (item.detail) {
       var detail = document.createElement("div");
@@ -555,6 +654,7 @@ function setPdfStatus(msg, isErr) {
 
 function buildPdfHtml(items, startDate, endDate, dong) {
   var total = items.length;
+  var adminPdf = isAdminMode;
   var done = 0, photoCnt = 0;
   items.forEach(function (x) {
     if (isDone(x.status)) done += 1;
@@ -639,10 +739,18 @@ function buildPdfHtml(items, startDate, endDate, dong) {
     });
 
     html += '<table class="pr-table pr-detail">';
-    html += '<colgroup><col style="width:5%"><col style="width:11%"><col style="width:12%">' +
-      '<col style="width:14%"><col style="width:43%"><col style="width:8%"><col style="width:7%"></colgroup>';
-    html += '<thead><tr><th>No</th><th>접수일시</th><th>동 / 라인</th><th>하자 부위</th>' +
-      '<th>하자 상세 내용</th><th>사진</th><th>상태</th></tr></thead><tbody>';
+    if (adminPdf) {
+      html += '<colgroup><col style="width:5%"><col style="width:10%"><col style="width:11%">' +
+        '<col style="width:12%"><col style="width:33%"><col style="width:12%">' +
+        '<col style="width:10%"><col style="width:7%"></colgroup>';
+      html += '<thead><tr><th>No</th><th>접수일시</th><th>동 / 라인</th><th>하자 부위</th>' +
+        '<th>하자 상세 내용</th><th>세대/연락처</th><th>사진</th><th>상태</th></tr></thead><tbody>';
+    } else {
+      html += '<colgroup><col style="width:5%"><col style="width:11%"><col style="width:12%">' +
+        '<col style="width:14%"><col style="width:43%"><col style="width:8%"><col style="width:7%"></colgroup>';
+      html += '<thead><tr><th>No</th><th>접수일시</th><th>동 / 라인</th><th>하자 부위</th>' +
+        '<th>하자 상세 내용</th><th>사진</th><th>상태</th></tr></thead><tbody>';
+    }
 
     var photoLines = [];
     ordered.forEach(function (x, i) {
@@ -662,6 +770,7 @@ function buildPdfHtml(items, startDate, endDate, dong) {
       html += '<td class="c">' + loc + '</td>';
       html += '<td class="c">' + escHtml(x.part || "-") + '</td>';
       html += '<td>' + (detail || "-") + '</td>';
+      if (adminPdf) html += '<td class="c">' + escHtml(x.contact || "-") + '</td>';
       html += '<td class="c">' + photoCell + '</td>';
       html += '<td class="c">' + escHtml(x.status || "-") + '</td>';
       html += '</tr>';
@@ -680,7 +789,8 @@ function buildPdfHtml(items, startDate, endDate, dong) {
   }
 
   html += '<div class="pr-sign">작성: 오룡마을한화아파트 입주자대표회의 &nbsp;&nbsp; 확인: 관리사무소 (인)</div>';
-  html += '<div class="pr-foot">자료: 접수대장(Google 스프레드시트) 실시간 조회 · 신고자 호수·연락처는 보고서에 포함하지 않습니다.' +
+  html += '<div class="pr-foot">자료: 접수대장(Google 스프레드시트) 실시간 조회 · ' +
+    (adminPdf ? '관리사무소 확인용(신고자 세대/연락처 포함) · 이 보고서는 대외 배포하지 마세요.' : '신고자 호수·연락처는 보고서에 포함하지 않습니다.') +
     '<br>※ 색상·마감 등 디자인 관련 사항은 하자 대상에 해당하지 않습니다.</div>';
 
   return html;
@@ -804,6 +914,81 @@ window.addEventListener("afterprint", function () {
   restoreDocTitle();
 });
 
+/* ===== 관리사무소 모드 UI ===== */
+function renderAdminUi() {
+  var btn = $("adminBtn");
+  if (isAdminMode) {
+    btn.textContent = "🔓 관리사무소 모드 (해제)";
+    btn.classList.add("unlocked");
+  } else {
+    btn.textContent = "🔐 관리사무소 보기";
+    btn.classList.remove("unlocked");
+  }
+  $("adminBanner").hidden = !isAdminMode;
+  $("contactOnlyWrap").hidden = !isAdminMode;
+  $("privacyNotice").innerHTML = isAdminMode
+    ? "<b>관리사무소 모드:</b> 신고자 세대/연락처가 이 화면과 PDF 보고서에 표시됩니다. 확인이 끝나면 ‘관리사무소 모드 (해제)’를 눌러 주세요."
+    : "<b>개인정보 보호:</b> 신고자 호수·연락처는 이 페이지에 표시하지 않습니다. 신고 내용 확인이 필요하면 관리사무소에 문의해 주세요.";
+  $("printReport").setAttribute("aria-hidden", isAdminMode ? "false" : "true");
+}
+
+function openAdminModal(msg) {
+  $("adminModalMsg").textContent = msg || "";
+  $("adminKeyInput").value = "";
+  $("adminModal").hidden = false;
+  window.setTimeout(function () { try { $("adminKeyInput").focus(); } catch (e) {} }, 30);
+}
+
+function closeAdminModal() {
+  $("adminModal").hidden = true;
+  $("adminKeyInput").value = "";
+  $("adminModalMsg").textContent = "";
+}
+
+function submitAdminKey() {
+  var v = String($("adminKeyInput").value || "").trim();
+  if (!v) {
+    $("adminModalMsg").textContent = "관리사무소 코드를 입력해 주세요.";
+    return;
+  }
+  adminKey = v;
+  try { sessionStorage.setItem(ADMIN_STORAGE_KEY, v); } catch (e) {}
+  closeAdminModal();
+  loadData();
+}
+
+$("adminBtn").onclick = function () {
+  if (isAdminMode) {
+    adminKey = "";
+    isAdminMode = false;
+    contactOnly = false;
+    $("contactOnly").checked = false;
+    try { sessionStorage.removeItem(ADMIN_STORAGE_KEY); } catch (e) {}
+    allItems.forEach(function (x) { x.contact = ""; });
+    renderAdminUi();
+    renderList();
+    updatePdfCount();
+    loadData();
+    return;
+  }
+  openAdminModal("");
+};
+$("adminCancelBtn").onclick = closeAdminModal;
+$("adminOkBtn").onclick = submitAdminKey;
+$("adminKeyInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter") { e.preventDefault(); submitAdminKey(); }
+});
+$("adminModal").addEventListener("click", function (e) {
+  if (e.target === $("adminModal")) closeAdminModal();
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && !$("adminModal").hidden) closeAdminModal();
+});
+$("contactOnly").onchange = function () {
+  contactOnly = $("contactOnly").checked;
+  renderList();
+};
+
 /* ===== 데이터(JSONP) ===== */
 window.onStatusLoad = function (payload) {
   clearTimeout(loadTimer);
@@ -814,6 +999,21 @@ window.onStatusLoad = function (payload) {
     return;
   }
 
+  var serverAdmin = payload.admin === true;
+
+  /* 입력한(또는 저장된) 관리사무소 코드가 서버에서 거부된 경우 */
+  if (adminKey && !serverAdmin) {
+    adminKey = "";
+    isAdminMode = false;
+    contactOnly = false;
+    $("contactOnly").checked = false;
+    try { sessionStorage.removeItem(ADMIN_STORAGE_KEY); } catch (e) {}
+    renderAdminUi();
+    openAdminModal("관리사무소 코드가 올바르지 않습니다.");
+  }
+  isAdminMode = serverAdmin;
+  renderAdminUi();
+
   var items = payload.items.map(function (x) {
     var photos = (x.photos || []).filter(function (u) { return /^https?:\/\//i.test(u); });
     return {
@@ -823,7 +1023,8 @@ window.onStatusLoad = function (payload) {
       line: String(x.line || "").trim(),
       part: String(x.part || "").trim(),
       detail: String(x.detail || "").trim(),
-      /* 신고자 호수·연락처는 서버 응답에 없음 */
+      /* 신고자 호수·연락처는 서버가 admin:true로 인정한 응답에만 들어 있다 */
+      contact: serverAdmin ? String(x.contact || "").trim() : "",
       photos: photos,
       status: String(x.status || "").trim() || "접수"
     };
@@ -858,7 +1059,9 @@ function loadData() {
 
   var s = document.createElement("script");
   s.id = "statusScript";
-  s.src = API_URL + "?callback=onStatusLoad&_=" + Date.now();
+  var url = API_URL + "?callback=onStatusLoad&_=" + Date.now();
+  if (adminKey) url += "&admin_key=" + encodeURIComponent(adminKey);
+  s.src = url;
   s.onerror = function () {
     if (seq !== loadSeq) return;
     clearTimeout(loadTimer);
@@ -882,6 +1085,7 @@ document.addEventListener("visibilitychange", function () {
 
 renderFilters();
 renderList();
+renderAdminUi();
 loadData();
 </script>
 </body>
